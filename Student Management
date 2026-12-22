@@ -1,0 +1,220 @@
+# Simple Student Management System (Beginner-Friendly)
+
+
+def find_student(students, student_id):
+    """Search for a student by ID and return the student dictionary, or None."""
+    for student in students:
+        if student["id"].lower() == student_id.lower():
+            return student
+    return None
+
+
+def get_non_empty_input(prompt):
+    """Keep asking until the user enters a non-empty value."""
+    while True:
+        value = input(prompt).strip()
+        if value:
+            return value
+        print("Error: This field cannot be empty. Please try again.")
+
+
+def get_marks(num_subjects=3):
+    """Collect and validate marks (0 to 100) for each subject."""
+    marks = []
+    for i in range(1, num_subjects + 1):
+        while True:
+            raw_value = input(f"Enter marks for Subject {i} (0-100): ").strip()
+            try:
+                mark = float(raw_value)
+                if 0 <= mark <= 100:
+                    marks.append(mark)
+                    break
+                else:
+                    print("Error: Marks must be between 0 and 100.")
+            except ValueError:
+                print("Error: Please enter a valid number.")
+    return marks
+
+
+def calculate_grade(average):
+    """Return the letter grade based on the average marks."""
+    if average >= 90:
+        return "A"
+    elif average >= 75:
+        return "B"
+    elif average >= 50:
+        return "C"
+    else:
+        return "F"
+
+
+def add_student(students):
+    """Add a new student dictionary to the students list."""
+    print("\n--- Add Student ---")
+    student_id = get_non_empty_input("Enter Student ID: ")
+
+    if find_student(students, student_id) is not None:
+        print(f"Error: Student ID '{student_id}' already exists.")
+        return
+
+    name = get_non_empty_input("Enter Student Name: ")
+    department = get_non_empty_input("Enter Department: ")
+    marks = get_marks()
+
+    student = {
+        "id": student_id,
+        "name": name,
+        "department": department,
+        "marks": marks,
+    }
+    students.append(student)
+    print(f"Student '{name}' added successfully!")
+
+
+def view_students(students):
+    """Display all students in a formatted table."""
+    print("\n--- View All Students ---")
+    if not students:
+        print("No student records found.")
+        return
+
+    print("-" * 70)
+    print(f"{'ID':<10} {'Name':<20} {'Department':<15} {'Marks':<20}")
+    print("-" * 70)
+    for student in students:
+        marks_text = ", ".join(str(m) for m in student["marks"])
+        print(
+            f"{student['id']:<10} "
+            f"{student['name']:<20} "
+            f"{student['department']:<15} "
+            f"{marks_text:<20}"
+        )
+    print("-" * 70)
+
+
+def search_student(students):
+    """Search and display one student using Student ID."""
+    print("\n--- Search Student ---")
+    if not students:
+        print("No student records found.")
+        return
+
+    student_id = get_non_empty_input("Enter Student ID to search: ")
+    student = find_student(students, student_id)
+
+    if student is None:
+        print(f"Student with ID '{student_id}' not found.")
+        return
+
+    marks_text = ", ".join(str(m) for m in student["marks"])
+    print("\nStudent Found:")
+    print(f"  ID         : {student['id']}")
+    print(f"  Name       : {student['name']}")
+    print(f"  Department : {student['department']}")
+    print(f"  Marks      : {marks_text}")
+
+
+def update_student(students):
+    """Update a student's name, department, and marks using Student ID."""
+    print("\n--- Update Student ---")
+    if not students:
+        print("No student records found.")
+        return
+
+    student_id = get_non_empty_input("Enter Student ID to update: ")
+    student = find_student(students, student_id)
+
+    if student is None:
+        print(f"Student with ID '{student_id}' not found.")
+        return
+
+    print(f"Updating record for {student['name']} (ID: {student['id']})")
+    student["name"] = get_non_empty_input("Enter New Name: ")
+    student["department"] = get_non_empty_input("Enter New Department: ")
+    student["marks"] = get_marks()
+    print("Student record updated successfully!")
+
+
+def delete_student(students):
+    """Delete a student record using Student ID."""
+    print("\n--- Delete Student ---")
+    if not students:
+        print("No student records found.")
+        return
+
+    student_id = get_non_empty_input("Enter Student ID to delete: ")
+    student = find_student(students, student_id)
+
+    if student is None:
+        print(f"Student with ID '{student_id}' not found.")
+        return
+
+    students.remove(student)
+    print(f"Student '{student['name']}' (ID: {student['id']}) deleted successfully!")
+
+
+def calculate_results(students):
+    """Calculate and display total marks, average, and grade for each student."""
+    print("\n--- Student Results ---")
+    if not students:
+        print("No student records found.")
+        return
+
+    print("-" * 68)
+    print(f"{'ID':<10} {'Name':<20} {'Total':<10} {'Average':<12} {'Grade':<6}")
+    print("-" * 68)
+    for student in students:
+        total = sum(student["marks"])
+        average = total / len(student["marks"])
+        grade = calculate_grade(average)
+        print(
+            f"{student['id']:<10} "
+            f"{student['name']:<20} "
+            f"{total:<10.2f} "
+            f"{average:<12.2f} "
+            f"{grade:<6}"
+        )
+    print("-" * 68)
+
+
+def display_menu():
+    """Print the main menu options."""
+    print("\n===== Student Management System =====")
+    print("1. Add Student")
+    print("2. View Students")
+    print("3. Search Student")
+    print("4. Update Student")
+    print("5. Delete Student")
+    print("6. Calculate Results")
+    print("7. Exit")
+
+
+def main():
+    """Run the menu-driven Student Management System."""
+    students = []
+
+    while True:
+        display_menu()
+        choice = input("Enter your choice (1-7): ").strip()
+
+        if choice == "1":
+            add_student(students)
+        elif choice == "2":
+            view_students(students)
+        elif choice == "3":
+            search_student(students)
+        elif choice == "4":
+            update_student(students)
+        elif choice == "5":
+            delete_student(students)
+        elif choice == "6":
+            calculate_results(students)
+        elif choice == "7":
+            print("Exiting Student Management System. Goodbye!")
+            break
+        else:
+            print("Invalid choice! Please enter a number from 1 to 7.")
+
+
+if __name__ == "__main__":
+    main()
